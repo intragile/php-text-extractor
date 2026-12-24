@@ -21,6 +21,9 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mbstring, zip, xmlreader, dom, pcntl
           coverage: none
+      # Pint runs in its own job. The Pint releases without the 2026-11-18 advisory
+      # (PKSA-dsy9-9bhh-pkx6) need PHP 8.2, so it is left out here to keep PHP 8.1 installable.
+      - run: composer remove --dev laravel/pint --no-update --no-interaction
       - run: composer update --prefer-dist --no-interaction --no-progress
       - run: vendor/bin/phpunit
       - run: vendor/bin/phpstan analyse --memory-limit=1G
@@ -65,6 +68,8 @@ jobs:
         with:
           php-version: '8.1'
           coverage: none
+      # Composer resolves require-dev even with --no-dev; Pint would block PHP 8.1 (see above).
+      - run: composer remove --dev laravel/pint --no-update --no-interaction
       - run: composer install --no-dev --no-interaction --no-progress
       - name: Extract a text file with only the runtime dependencies installed
         run: |
